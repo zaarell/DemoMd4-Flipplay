@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MediaSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main class="auth-container">
+        <h1>MediaSpace</h1>
+        <h2>Login</h2>
+        <p>Masuk ke akun MediaSpace kamu.</p>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Masukkan email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Masukkan password"
+                >
+            </div>
+
+            <p id="message" class="error-message"></p>
+
+            <button type="submit" id="loginButton">Login</button>
+        </form>
+
+        <p>Belum punya akun? <a href="register.html">Daftar</a></p>
+        <a href="index.html">Kembali ke halaman utama</a>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const loginButton = document.getElementById("loginButton");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            message.textContent = "";
+            message.className = "error-message";
+
+            // Validasi input
+            if (!email || !password) {
+                message.textContent = "Email dan password wajib diisi.";
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                message.textContent = "Format email tidak valid.";
+                return;
+            }
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Memproses...";
+
+            try {
+                await loginUser(email, password);
+
+                message.textContent = "Login berhasil.";
+                message.className = "success-message";
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                if (error.status === 401) {
+                    message.textContent = "Email atau password salah.";
+                } else if (error.status === 422) {
+                    message.textContent =
+                        error.body?.message || "Data login tidak valid.";
+                } else {
+                    message.textContent =
+                        error.message || "Terjadi kesalahan. Silakan coba lagi.";
+                }
+
+            } finally {
+                loginButton.disabled = false;
+                loginButton.textContent = "Login";
+            }
+        });
+    </script>
+
+</body>
+</html>

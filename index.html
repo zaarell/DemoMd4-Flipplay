@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MediaSpace</h1>
+
+        <div>
+            <span id="userName">Memuat pengguna...</span>
+            <button id="creatorButton" hidden>Creator Studio</button>
+            <button id="logoutButton">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <h2>Daftar Media</h2>
+
+        <div>
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Cari judul media..."
+            >
+            <button id="searchButton">Cari</button>
+        </div>
+
+        <p id="message">Memuat media...</p>
+
+        <section id="mediaList"></section>
+    </main>
+
+    <!-- Konfigurasi API -->
+    <script src="js/api.js"></script>
+
+    <!-- Autentikasi -->
+    <script src="js/auth.js"></script>
+
+    <!-- Fungsi Media -->
+    <script src="js/media.js"></script>
+
+    <script>
+        const mediaList = document.getElementById("mediaList");
+        const message = document.getElementById("message");
+        const searchInput = document.getElementById("searchInput");
+
+        let currentUser = null;
+
+        // Memeriksa login dan mengambil data pengguna
+        async function initializePage() {
+            if (!isLoggedIn()) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                const result = await getCurrentUser();
+                currentUser = result.user;
+
+                if (!currentUser) {
+                    throw new Error("Data pengguna tidak ditemukan.");
+                }
+
+                document.getElementById("userName").textContent =
+                    "Halo, " + currentUser.name;
+
+                if (currentUser.role === "creator") {
+                    document.getElementById("creatorButton").hidden = false;
+                }
+
+                await loadMedia();
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+        // Menampilkan semua media
+        async function loadMedia(search = "") {
+            try {
+                message.textContent = "Memuat media...";
+                mediaList.innerHTML = "";
+
+                const result = await getAllMedia(search);
+                const media = result.data || [];
+
+                if (media.length === 0) {
+                    message.textContent = "Media tidak ditemukan.";
+                    return;
+                }
+
+                message.textContent = "";
+
+                media.forEach(item => {
+                    const card = document.createElement("article");
+
+                    // Thumbnail
+                    if (item.thumbnail) {
+                        const image = document.createElement("img");
+
+                        image.src = new URL(
+                            item.thumbnail,
+                            API_BASE_URL
+                        ).href;
+
+                        image.alt = item.title;
+                        image.width = 150;
+
+                        card.appendChild(image);
+                    }
+
+                    // Judul
+                    const title = document.createElement("h3");
+                    title.textContent = item.title;
+
+                    // Genre
+                    const genre = document.createElement("p");
+                    genre.textContent = "Genre: " + item.genre;
+
+                    // Jenis media
+                    const type = document.createElement("p");
+                    type.textContent = "Jenis: " + item.type;
+
+                    // Tahun
+                    const year = document.createElement("p");
+                    year.textContent = "Tahun: " + (item.year || "-");
+
+                    // Tombol detail
+                    const detailButton = document.createElement("button");
+                    detailButton.textContent = "Lihat Detail";
+
+                    detailButton.addEventListener("click", () => {
+                        showDetail(item.id);
+                    });
+
+                    // Tombol tambah koleksi
+                    const collectionButton = document.createElement("button");
+                    collectionButton.textContent = "Tambah ke Koleksi";
+
+                    collectionButton.addEventListener("click", async () => {
+                        try {
+                            await addToCollection(currentUser.id, item.id);
+
+                            alert("Media berhasil ditambahkan ke koleksi.");
+
+                        } catch (error) {
+                            alert(error.message);
+                        }
+                    });
+
+                    card.append(
+                        title,
+                        genre,
+                        type,
+                        year,
+                        detailButton,
+                        collectionButton
+                    );
+
+                    mediaList.appendChild(card);
+                });
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+        // Menampilkan detail media
+        async function showDetail(id) {
+            try {
+                const result = await getMediaDetail(id);
+                const item = result.data;
+
+                if (!item) {
+                    throw new Error("Detail media tidak ditemukan.");
+                }
+
+                alert(
+                    "Judul: " + item.title +
+                    "\nGenre: " + item.genre +
+                    "\nJenis: " + item.type +
+                    "\nTahun: " + (item.year || "-") +
+                    "\nDurasi: " + (item.duration || "-") +
+                    "\nKualitas: " + (item.quality || "-") +
+                    "\nPenulis: " + (item.author || "-") +
+                    "\nHalaman: " + (item.pages || "-")
+                );
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // Pencarian media
+        document.getElementById("searchButton").addEventListener(
+            "click",
+            () => loadMedia(searchInput.value)
+        );
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                loadMedia(searchInput.value);
+            }
+        });
+
+        // Logout
+        document.getElementById("logoutButton").addEventListener(
+            "click",
+            async () => {
+                try {
+                    await logoutUser();
+                } catch (error) {
+                    console.error("Logout gagal:", error);
+                } finally {
+                    window.location.href = "login.html";
+                }
+            }
+        );
+
+        // Menu Creator Studio
+        document.getElementById("creatorButton").addEventListener(
+            "click",
+            () => {
+                window.location.href = "creator.html";
+            }
+        );
+
+        // Jalankan halaman
+        initializePage();
+    </script>
+
+</body>
+</html>

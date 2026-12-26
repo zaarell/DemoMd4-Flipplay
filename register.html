@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - MediaSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main class="auth-container">
+        <h1>MediaSpace</h1>
+        <h2>Daftar Akun</h2>
+        <p>Buat akun baru untuk menggunakan MediaSpace.</p>
+
+        <form id="registerForm">
+
+            <div class="form-group">
+                <label for="name">Nama</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Masukkan nama"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Masukkan email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Minimal 8 karakter"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="passwordConfirmation">
+                    Konfirmasi Password
+                </label>
+                <input
+                    type="password"
+                    id="passwordConfirmation"
+                    name="password_confirmation"
+                    placeholder="Ulangi password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <p id="message"></p>
+
+            <button type="submit" id="registerButton">
+                Daftar
+            </button>
+
+        </form>
+
+        <p>
+            Sudah punya akun?
+            <a href="login.html">Login di sini</a>
+        </p>
+
+    </main>
+
+    <!-- Konfigurasi API -->
+    <script src="js/api.js"></script>
+
+    <!-- Fungsi autentikasi -->
+    <script src="js/auth.js"></script>
+
+    <!-- Proses registrasi -->
+    <script>
+        const registerForm = document.getElementById("registerForm");
+        const message = document.getElementById("message");
+        const registerButton = document.getElementById("registerButton");
+
+        registerForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmation =
+                document.getElementById("passwordConfirmation").value;
+
+            // Validasi konfirmasi password
+            if (password !== confirmation) {
+                message.textContent = "Konfirmasi password tidak cocok.";
+                return;
+            }
+
+            try {
+                registerButton.disabled = true;
+                registerButton.textContent = "Memproses...";
+                message.textContent = "";
+
+                await registerUser(
+                    name,
+                    email,
+                    password,
+                    confirmation
+                );
+
+                message.textContent = "Registrasi berhasil!";
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                message.textContent =
+                    error.errors?.email?.[0] ||
+                    error.errors?.password?.[0] ||
+                    error.errors?.name?.[0] ||
+                    error.message;
+
+            } finally {
+                registerButton.disabled = false;
+                registerButton.textContent = "Daftar";
+            }
+        });
+    </script>
+
+</body>
+</html>

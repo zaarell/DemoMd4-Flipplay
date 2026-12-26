@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - MediaSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        #mediaList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .media-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .media-thumbnail {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 7px;
+            display: block;
+            margin-bottom: 12px;
+            background: #eee;
+        }
+
+        .thumbnail-placeholder {
+            width: 100%;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee;
+            color: #777;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .media-card h3 {
+            margin: 8px 0;
+        }
+
+        .media-card button {
+            margin: 4px 3px 0 0;
+        }
+
+        #thumbnailPreviewContainer {
+            margin-top: 12px;
+        }
+
+        #thumbnailPreview {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #eee;
+        }
+
+        #thumbnailPreviewContainer p {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        #message {
+            margin: 12px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            #mediaList {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Creator Studio</h1>
+
+    <button onclick="window.location.href='index.html'">
+        Kembali ke MediaSpace
+    </button>
+</header>
+
+<main>
+
+    <h2 id="formTitle">Tambah Media</h2>
+
+    <form id="mediaForm" novalidate>
+
+        <input type="hidden" id="mediaId">
+
+        <div class="form-group">
+            <label for="title">Judul</label>
+            <input type="text" id="title">
+        </div>
+
+        <div class="form-group">
+            <label for="genre">Genre</label>
+            <input type="text" id="genre">
+        </div>
+
+        <div class="form-group">
+            <label for="type">Jenis Media</label>
+            <select id="type">
+                <option value="Film">Film</option>
+                <option value="Novel">Novel</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="year">Tahun</label>
+            <input type="number" id="year">
+        </div>
+
+        <div id="filmFields">
+
+            <div class="form-group">
+                <label for="duration">Durasi (menit)</label>
+                <input type="number" id="duration">
+            </div>
+
+            <div class="form-group">
+                <label for="quality">Kualitas</label>
+                <input type="text" id="quality">
+            </div>
+
+        </div>
+
+        <div id="novelFields" hidden>
+
+            <div class="form-group">
+                <label for="author">Penulis</label>
+                <input type="text" id="author">
+            </div>
+
+            <div class="form-group">
+                <label for="pages">Jumlah Halaman</label>
+                <input type="number" id="pages">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="thumbnail">Thumbnail</label>
+
+            <input
+                type="file"
+                id="thumbnail"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <small>Format JPG, PNG, atau WEBP. Maksimal 2 MB.</small>
+
+            <div id="thumbnailPreviewContainer" hidden>
+                <p>Preview Thumbnail:</p>
+                <img id="thumbnailPreview" alt="Preview Thumbnail">
+            </div>
+
+            <p id="thumbnailInfo"></p>
+
+        </div>
+
+        <p id="message"></p>
+
+        <button type="submit" id="submitButton">
+            Simpan Media
+        </button>
+
+        <button type="button" id="cancelButton" hidden>
+            Batal Edit
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>Daftar Media</h2>
+
+    <div id="mediaList"></div>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/media.js"></script>
+<script src="js/creator.js"></script>
+
+<script>
+
+    const form = document.getElementById("mediaForm");
+    const message = document.getElementById("message");
+    const mediaList = document.getElementById("mediaList");
+    const typeInput = document.getElementById("type");
+    const submitButton = document.getElementById("submitButton");
+
+    const thumbnailInput = document.getElementById("thumbnail");
+    const thumbnailPreview = document.getElementById("thumbnailPreview");
+    const thumbnailPreviewContainer = document.getElementById("thumbnailPreviewContainer");
+    const thumbnailInfo = document.getElementById("thumbnailInfo");
+
+    const API_ORIGIN = new URL(API_BASE_URL).origin;
+
+    let previewObjectURL = null;
+
+    // Membuat URL gambar
+    function getThumbnailUrl(path) {
+        if (!path) return "";
+
+        if (
+            path.startsWith("http://") ||
+            path.startsWith("https://")
+        ) {
+            return path;
+        }
+
+        return new URL(path, API_ORIGIN).href;
+    }
+
+    // Membersihkan preview sebelumnya
+    function clearPreview() {
+        if (previewObjectURL) {
+            URL.revokeObjectURL(previewObjectURL);
+            previewObjectURL = null;
+        }
+
+        thumbnailPreview.removeAttribute("src");
+        thumbnailPreviewContainer.hidden = true;
+    }
+
+    // Menampilkan preview gambar yang dipilih
+    thumbnailInput.addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        clearPreview();
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Format gambar harus JPG, PNG, atau WEBP.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("Ukuran gambar maksimal 2 MB.");
+            this.value = "";
+            return;
+        }
+
+        previewObjectURL = URL.createObjectURL(file);
+
+        thumbnailPreview.src = previewObjectURL;
+        thumbnailPreviewContainer.hidden = false;
+
+        thumbnailInfo.textContent = "Gambar siap diunggah.";
+    });
+
+    // Menampilkan preview thumbnail lama saat edit
+    function showExistingThumbnail(path) {
+
+        clearPreview();
+
+        if (!path) {
+            thumbnailInfo.textContent =
+                "Media ini belum memiliki thumbnail.";
+
+            return;
+        }
+
+        thumbnailPreview.src = getThumbnailUrl(path);
+        thumbnailPreviewContainer.hidden = false;
+
+        thumbnailPreview.onerror = function() {
+            clearPreview();
+
+            thumbnailInfo.textContent =
+                "Thumbnail lama tidak dapat dimuat.";
+        };
+
+        thumbnailInfo.textContent =
+            "Thumbnail saat ini. Pilih gambar baru jika ingin menggantinya.";
+    }
+
+    // Memastikan pengguna adalah Creator
+    async function initializeCreator() {
+
+        if (!isLoggedIn()) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        try {
+
+            const result = await getCurrentUser();
+
+            if (!result.user || result.user.role !== "creator") {
+
+                alert("Halaman ini hanya dapat diakses oleh Creator.");
+
+                window.location.href = "index.html";
+                return;
+            }
+
+            await loadCreatorMedia();
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    // Menampilkan field sesuai jenis media
+    function toggleFields() {
+
+        const isFilm = typeInput.value === "Film";
+
+        document.getElementById("filmFields").hidden = !isFilm;
+        document.getElementById("novelFields").hidden = isFilm;
+    }
+
+    typeInput.addEventListener("change", toggleFields);
+
+    toggleFields();
+
+    // Placeholder gambar
+    function createThumbnailPlaceholder(text) {
+
+        const placeholder = document.createElement("div");
+
+        placeholder.className = "thumbnail-placeholder";
+        placeholder.textContent = text;
+
+        return placeholder;
+    }
+
+    // Menampilkan daftar media
+    async function loadCreatorMedia() {
+
+        try {
+
+            mediaList.textContent = "Memuat media...";
+
+            const result = await getAllMedia();
+
+            const media = result.data || [];
+
+            mediaList.innerHTML = "";
+
+            if (media.length === 0) {
+                mediaList.textContent = "Belum ada media.";
+                return;
+            }
+
+            media.forEach(item => {
+
+                const card = document.createElement("article");
+
+                card.className = "media-card";
+
+                // Thumbnail
+                if (item.thumbnail) {
+
+                    const image = document.createElement("img");
+
+                    image.className = "media-thumbnail";
+                    image.src = getThumbnailUrl(item.thumbnail);
+                    image.alt = item.title || "Thumbnail media";
+                    image.loading = "lazy";
+
+                    image.onerror = function() {
+                        this.replaceWith(
+                            createThumbnailPlaceholder("Gambar gagal dimuat")
+                        );
+                    };
+
+                    card.appendChild(image);
+
+                } else {
+
+                    card.appendChild(
+                        createThumbnailPlaceholder("Thumbnail belum tersedia")
+                    );
+
+                }
+
+                // Judul
+                const title = document.createElement("h3");
+
+                title.textContent = item.title;
+
+                // Jenis media
+                const type = document.createElement("p");
+
+                type.textContent = "Jenis: " + item.type;
+
+                // Tombol edit
+                const editButton = document.createElement("button");
+
+                editButton.textContent = "Edit";
+
+                editButton.addEventListener("click", function() {
+                    editMedia(item);
+                });
+
+                // Tombol hapus
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Hapus";
+
+                deleteButton.addEventListener("click", function() {
+                    removeMedia(item.id);
+                });
+
+                card.append(
+                    title,
+                    type,
+                    editButton,
+                    deleteButton
+                );
+
+                mediaList.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            mediaList.textContent = error.message;
+
+        }
+    }
+
+    // Mengisi form untuk edit
+    function editMedia(item) {
+
+        document.getElementById("mediaId").value = item.id;
+        document.getElementById("title").value = item.title || "";
+        document.getElementById("genre").value = item.genre || "";
+
+        typeInput.value = item.type;
+
+        document.getElementById("year").value = item.year ?? "";
+
+        document.getElementById("duration").value = item.duration ?? "";
+        document.getElementById("quality").value = item.quality ?? "";
+
+        document.getElementById("author").value = item.author ?? "";
+        document.getElementById("pages").value = item.pages ?? "";
+
+        document.getElementById("formTitle").textContent = "Edit Media";
+
+        submitButton.textContent = "Update Media";
+
+        document.getElementById("cancelButton").hidden = false;
+
+        thumbnailInput.value = "";
+
+        showExistingThumbnail(item.thumbnail);
+
+        toggleFields();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Reset form
+    function resetMediaForm() {
+
+        form.reset();
+
+        document.getElementById("mediaId").value = "";
+
+        document.getElementById("formTitle").textContent = "Tambah Media";
+
+        submitButton.textContent = "Simpan Media";
+
+        document.getElementById("cancelButton").hidden = true;
+
+        thumbnailInfo.textContent = "";
+
+        clearPreview();
+
+        toggleFields();
+    }
+
+    // Tombol batal edit
+    document.getElementById("cancelButton").addEventListener(
+        "click",
+        resetMediaForm
+    );
+
+    // Validasi form
+    function validateForm() {
+
+        const title = document.getElementById("title").value.trim();
+        const genre = document.getElementById("genre").value.trim();
+
+        const year = document.getElementById("year").value;
+
+        const thumbnail = thumbnailInput.files[0];
+
+        if (!title || !genre) {
+            return "Judul dan genre wajib diisi.";
+        }
+
+        if (year && (Number(year) < 1800 || Number(year) > 2100)) {
+            return "Tahun harus antara 1800 sampai 2100.";
+        }
+
+        if (typeInput.value === "Film") {
+
+            const duration = document.getElementById("duration").value;
+
+            if (duration && Number(duration) < 1) {
+                return "Durasi film minimal 1 menit.";
+            }
+
+        } else {
+
+            const pages = document.getElementById("pages").value;
+
+            if (pages && Number(pages) < 1) {
+                return "Jumlah halaman minimal 1.";
+            }
+
+        }
+
+        if (thumbnail) {
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(thumbnail.type)) {
+                return "Format thumbnail harus JPG, PNG, atau WEBP.";
+            }
+
+            if (thumbnail.size > 2 * 1024 * 1024) {
+                return "Ukuran thumbnail maksimal 2 MB.";
+            }
+
+        }
+
+        return null;
+    }
+
+    // Tambah atau update media
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const validationError = validateForm();
+
+        if (validationError) {
+            message.textContent = validationError;
+            return;
+        }
+
+        const id = document.getElementById("mediaId").value;
+
+        const formData = new FormData();
+
+        formData.append(
+            "title",
+            document.getElementById("title").value.trim()
+        );
+
+        formData.append(
+            "genre",
+            document.getElementById("genre").value.trim()
+        );
+
+        formData.append("type", typeInput.value);
+
+        const year = document.getElementById("year").value;
+
+        if (year !== "") {
+            formData.append("year", year);
+        }
+
+        if (typeInput.value === "Film") {
+
+            const duration = document.getElementById("duration").value;
+            const quality = document.getElementById("quality").value;
+
+            if (duration !== "") formData.append("duration", duration);
+
+            if (quality !== "") formData.append("quality", quality);
+
+        } else {
+
+            const author = document.getElementById("author").value;
+            const pages = document.getElementById("pages").value;
+
+            if (author !== "") formData.append("author", author);
+
+            if (pages !== "") formData.append("pages", pages);
+
+        }
+
+        const thumbnail = thumbnailInput.files[0];
+
+        if (thumbnail) {
+            formData.append("thumbnail", thumbnail);
+        }
+
+        try {
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Memproses...";
+
+            message.textContent = "Menyimpan media...";
+
+            if (id) {
+
+                await updateMedia(id, formData);
+
+                message.textContent = "Media berhasil diperbarui.";
+
+            } else {
+
+                await createMedia(formData);
+
+                message.textContent = "Media berhasil ditambahkan.";
+
+            }
+
+            resetMediaForm();
+
+            await loadCreatorMedia();
+
+        } catch (error) {
+
+            const validationMessages = Object.values(
+                error.errors || {}
+            ).flat();
+
+            message.textContent =
+                validationMessages.join(", ") || error.message;
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.textContent =
+                document.getElementById("mediaId").value
+                    ? "Update Media"
+                    : "Simpan Media";
+
+        }
+
+    });
+
+    // Menghapus media
+    async function removeMedia(id) {
+
+        if (!confirm("Yakin ingin menghapus media ini?")) {
+            return;
+        }
+
+        try {
+
+            await deleteMedia(id);
+
+            message.textContent = "Media berhasil dihapus.";
+
+            await loadCreatorMedia();
+
+        } catch (error) {
+
+            message.textContent = error.message;
+
+        }
+
+    }
+
+    // Jalankan halaman
+    initializeCreator();
+
+</script>
+
+</body>
+</html>

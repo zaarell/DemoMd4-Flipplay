@@ -1,0 +1,292 @@
+
+/* =========================
+   RESET DAN GLOBAL
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f8efe5;
+    color: #3d2925;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    color: #64202d;
+}
+
+button {
+    padding: 10px 16px;
+    background: #64202d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #4c1722;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+input, select {
+    padding: 10px;
+    border: 1px solid #d5cec5;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #64202d;
+}
+
+a {
+    color: #64202d;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* =========================
+   LOGIN DAN REGISTER
+========================= */
+.auth-container {
+    width: calc(100% - 30px);
+    max-width: 420px;
+    padding: 35px 30px;
+    margin: 60px auto;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.auth-container h1,
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.auth-container > p {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.auth-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.auth-container input {
+    width: 100%;
+}
+
+.error-message {
+    color: #c62828;
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.success-message {
+    color: #2e7d32;
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+header {
+    width: 100%;
+    min-height: 65px;
+    background: #64202d;
+    color: white;
+    padding: 15px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+header h1 {
+    color: white;
+    font-size: 22px;
+    margin: 0;
+}
+
+header div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header span {
+    color: white;
+}
+
+header button {
+    background: white;
+    color: #64202d;
+}
+
+header button:hover {
+    background: #f0e4dc;
+}
+
+/* =========================
+   KONTEN UTAMA
+========================= */
+main {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+main h2 {
+    margin-bottom: 18px;
+}
+
+/* Pencarian */
+#searchInput {
+    width: 280px;
+    max-width: 100%;
+    margin-right: 5px;
+}
+
+#message {
+    margin-top: 12px;
+    color: #64202d;
+}
+
+/* =========================
+   DAFTAR MEDIA
+========================= */
+#mediaList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+    align-items: stretch;
+}
+
+#mediaList article {
+    min-width: 0;
+    background: white;
+    border: 1px solid #e0d6cc;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+#mediaList article h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+#mediaList article p {
+    margin-bottom: 8px;
+    color: #66564e;
+}
+
+#mediaList article img {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+#mediaList article button {
+    margin-top: 5px;
+    margin-right: 4px;
+}
+
+/* =========================
+   CREATOR STUDIO
+========================= */
+#mediaForm {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e0d6cc;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+#mediaForm div {
+    margin-bottom: 15px;
+}
+
+#mediaForm label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+#mediaForm input,
+#mediaForm select {
+    width: 100%;
+}
+
+#mediaForm input[type="file"] {
+    padding: 8px;
+}
+
+#mediaForm button {
+    margin-top: 8px;
+}
+
+/* Elemen yang disembunyikan */
+[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 5%;
+    }
+
+    header div {
+        flex-wrap: wrap;
+    }
+
+    main {
+        width: 92%;
+        margin: 20px auto;
+    }
+
+    #mediaList {
+        grid-template-columns: 1fr;
+    }
+
+    #searchInput {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .auth-container {
+        margin: 35px auto;
+    }
+}
