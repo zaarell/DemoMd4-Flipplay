@@ -9,22 +9,21 @@ return new class extends Migration
 {
     public function up(): void
     {
+        //Migration
         Schema::create('media_user', function (Blueprint $table) {
             $table->id();
 
-            // Relasi ke tabel users
             $table->foreignId('user_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
-            // Relasi ke tabel media
             $table->foreignId('media_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
             $table->timestamps();
 
-            // Mencegah media yang sama ditambahkan dua kali
+            // Mencegah media/user yang sama ditambahkan dua kali
             $table->unique(['user_id', 'media_id']);
         });
     }

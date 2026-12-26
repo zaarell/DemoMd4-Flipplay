@@ -12,7 +12,6 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-
             'media_collection' => MediaResource::collection(
                 $this->whenLoaded('mediaCollection')
             ),

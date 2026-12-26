@@ -24,6 +24,7 @@ class UpdateMediaRequest extends FormRequest
                 'max:255',
                 Rule::unique('media', 'title')->ignore($media?->id),
             ],
+            'thumbnail' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'genre' => 'sometimes|required|string|max:100',
             'type' => 'sometimes|required|in:Film,Novel',
             'year' => 'sometimes|nullable|integer|min:1800|max:2100',

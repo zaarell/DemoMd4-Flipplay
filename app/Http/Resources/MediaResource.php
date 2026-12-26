@@ -12,6 +12,7 @@ class MediaResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
+            'thumbnail' => $this->thumbnail,
             'genre' => $this->genre,
             'type' => $this->type,
             'year' => $this->year,

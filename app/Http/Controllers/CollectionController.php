@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class CollectionController extends Controller
 {
-    // Menampilkan koleksi media pengguna
+    //GetUserColection
     public function index(User $user)
     {
         $user->load('mediaCollection');
@@ -17,13 +17,13 @@ class CollectionController extends Controller
         return new UserResource($user);
     }
 
-    // Menambahkan media ke koleksi pengguna
+    // PostAttachMedia/PostAttachMediaDuplikat
     public function attach(User $user, Media $medium)
     {
         if ($user->mediaCollection()->where('media_id', $medium->id)->exists()) {
             return response()->json([
                 'message' => 'Media sudah ada di koleksi pengguna'
-            ], 422);
+            ], 409);
         }
 
         $user->mediaCollection()->attach($medium->id);
@@ -33,7 +33,7 @@ class CollectionController extends Controller
         ], 201);
     }
 
-    // Menghapus media dari koleksi pengguna
+    // DeleteDetachMedia
     public function detach(User $user, Media $medium)
     {
         $user->mediaCollection()->detach($medium->id);

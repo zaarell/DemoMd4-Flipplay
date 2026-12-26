@@ -4,16 +4,18 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'salzabilla@example.com'],
+            ['email' => 'userdemo20@gmail.com'],
             [
-                'name' => 'Salzabilla',
-                'password' => 'password',
+                'name' => 'User Demo',
+                'password' => Hash::make('user12345'),
+                'role' => 'user',
             ]
         );
     }

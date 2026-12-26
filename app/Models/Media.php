@@ -9,6 +9,7 @@ class Media extends Model
 {
     protected $fillable = [
         'title',
+        'thumbnail',
         'genre',
         'type',
         'year',

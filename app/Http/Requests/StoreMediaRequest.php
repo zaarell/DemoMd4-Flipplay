@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreMediaRequest extends FormRequest
 {
@@ -28,6 +27,9 @@ class StoreMediaRequest extends FormRequest
             'quality' => 'nullable|string|max:50',
             'author' => 'nullable|string|max:255',
             'pages' => 'nullable|integer|min:1',
+
+            // Validasi thumbnail
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }
