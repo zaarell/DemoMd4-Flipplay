@@ -1,66 +1,28 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+---
 
-## About Laravel
+### 2. `README.md` untuk Branch `backend`
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Salin teks di bawah ini ke file `README.md` di branch **`backend`**:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```markdown
+# FlipPlay — Backend REST API
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Bagian backend REST API dari proyek **FlipPlay** yang dikembangkan selama satu semester Praktikum Pemrograman Web (Laboratorium Informatika Universitas Muhammadiyah Malang). Dibangun menggunakan **Laravel 12 (PHP 8.2+)**, **MySQL**, dan autentikasi **JWT (`php-open-source-saver/jwt-auth`)** untuk melayani katalog media, autentikasi, koleksi pribadi, manajemen konten (*Creator Studio*), serta upload poster thumbnail.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Fitur & Cara Penggunaan
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- **JWT Authentication (`AuthController`):** Registrasi pengguna (role default `user`), login untuk menerbitkan token JWT, verifikasi profil sesi (`/api/me`), dan logout dengan invalidasi token (blacklist).
+- **Role-Based Authorization (`CheckRole`):** Pembatasan hak akses endpoint antara `guest`, `user`, dan `creator` menggunakan middleware.
+- **CRUD Media (`MediaController`):** Mengambil katalog publik dan detail media, serta menambah, mengubah, dan menghapus media khusus akun `creator` dengan validasi kepemilikan (`creator_id`).
+- **Upload Poster Thumbnail:** Penyimpanan file gambar (JPG, JPEG, PNG, WEBP, maks. 2 MB) ke Laravel `public` disk melalui symbolic link `public/storage`.
+- **Collection Management (`CollectionController`):** Mengelola koleksi media pribadi pengguna yang sedang login.
+- **Request Validation & API Resource:** Validasi input melalui `StoreMediaRequest` dan `UpdateMediaRequest`, serta format JSON konsisten dengan `MediaResource` dan `UserResource`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Persiapan Akun Demo (User & Creator)
+- **Akun User:** Daftarkan melalui `POST /api/register` (otomatis mendapat role `user`).
+- **Akun Creator:** Daftarkan satu akun terpisah, lalu ubah kolom `role` menjadi `creator` melalui `php artisan tinker`:
+  ```bash
+  php artisan tinker
